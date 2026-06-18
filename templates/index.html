@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #eef6f8;
+            --surface: #ffffff;
+            --surface-soft: #f8fbfc;
+            --line: #dbe7eb;
+            --text: #10202a;
+            --muted: #647887;
+            --primary: #0f766e;
+            --primary-dark: #0b5f59;
+            --primary-soft: #d8f6f2;
+            --blue: #2563eb;
+            --blue-soft: #dbeafe;
+            --green-soft: #d1fae5;
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                linear-gradient(135deg, rgba(15, 118, 110, 0.12), transparent 35%),
+                linear-gradient(225deg, rgba(37, 99, 235, 0.10), transparent 32%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1120px, 94%);
+            margin: 0 auto;
+            padding: 36px 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .brand h1 {
+            font-size: 32px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--primary-dark);
+            background: var(--primary-soft);
+            padding: 11px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .nav-link.dark {
+            color: #ffffff;
+            background: #334155;
+        }
+
+        .form-shell {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f766e 0%, #0b5f59 48%, #164e63 100%);
+            color: #ffffff;
+            padding: 30px 34px;
+        }
+
+        .hero h2 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #ccfbf1;
+            line-height: 1.6;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #0f172a;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-mark {
+            width: 9px;
+            height: 22px;
+            border-radius: 99px;
+            background: var(--primary);
+            display: inline-block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 14px;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0 14px;
+            font-size: 15px;
+            color: #111827;
+            background: #ffffff;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+
+        .voice-box {
+            margin-bottom: 18px;
+            padding: 18px;
+            background: var(--surface-soft);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .voice-box p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            font-weight: 800;
+            color: #334155;
+        }
+
+        .checkbox:hover {
+            background: var(--primary-soft);
+            border-color: #99f6e4;
+        }
+
+        .checkbox input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--primary);
+        }
+
+        .action {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 14px 22px;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        .voice-button {
+            background: #334155;
+        }
+
+        .voice-button:hover {
+            background: #1e293b;
+        }
+
+        @media (max-width: 850px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grid,
+            .symptoms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content,
+            .hero {
+                padding: 24px;
+            }
+
+            .brand h1 {
+                font-size: 26px;
+            }
+
+            .action,
+            button,
+            .nav-link {
+                width: 100%;
+            }
+
+            .nav-actions,
+            .action {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <header class="topbar">
+        <div class="brand">
+            <h1>Clinical Decision Support System</h1>
+            <p>AI-powered prediction, risk analysis, and multi-agent clinical review</p>
+        </div>
+
+        <nav class="nav-actions">
+            <a href="/dashboard" class="nav-link">Dashboard</a>
+            <a href="/chatbot" class="nav-link">AI Chatbot</a>
+            <a href="/logout" class="nav-link dark">Logout</a>
+        </nav>
+    </header>
+
+    <main class="form-shell">
+
+        <section class="hero">
+            <h2>Patient Assessment</h2>
+            <p>Enter patient details, symptoms, allergies, and current medicines for a structured clinical AI review.</p>
+        </section>
+
+        <form action="/predict" method="POST" class="content">
+
+            <section class="section">
+                <h2 class="section-title">
+                    <span class="title-mark"></span>
+                    Patient Information
+                </h2>
+
+                <div class="grid">
+                    <div class="field">
+                        <label>Patient Name</label>
+                        <input type="text" name="name" placeholder="Enter patient name" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Age</label>
+                        <input type="number" name="age" placeholder="Enter age" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Gender</label>
+                        <select name="gender" required>
+                            <option value="" disabled selected>Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Height</label>
+                        <input type="number" step="0.1" name="height" placeholder="Height in cm" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Weight</label>
+                        <input type="number" step="0.1" name="weight" placeholder="Weight in kg" required>
+                    </div>
+
+                    <div class="field">
+                        <label>Known Allergies</label>
+                        <input type="text" name="allergies" placeholder="Example: Paracetamol, Ibuprofen">
+                    </div>
+
+                    <div class="field">
+                        <label>Current Medicines</label>
+                        <input type="text" name="current_medicines" placeholder="Example: Aspirin, Metformin">
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2 class="section-title">
+                    <span class="title-mark"></span>
+                    Symptoms
+                </h2>
+
+                <div class="voice-box">
+                    <button type="button" class="voice-button" onclick="startVoiceInput()">Start Voice Input</button>
+                    <p id="voiceText">Click the button and say symptoms like fever, cough, headache, or fatigue.</p>
+                </div>
+
+                <div class="symptoms-grid">
+                    <label class="checkbox">
+                        <input type="checkbox" name="fever">
+                        <span>Fever</span>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" name="cough">
+                        <span>Cough</span>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" name="headache">
+                        <span>Headache</span>
+                    </label>
+
+                    <label class="checkbox">
+                        <input type="checkbox" name="fatigue">
+                        <span>Fatigue</span>
+                    </label>
+                </div>
+            </section>
+
+            <div class="action">
+                <button type="submit">Analyze Patient</button>
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script>
+function startVoiceInput() {
+    const voiceText = document.getElementById("voiceText");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        voiceText.innerText = "Voice input is not supported in this browser. Please use Google Chrome.";
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    voiceText.innerText = "Listening... please say your symptoms.";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        const speech = event.results[0][0].transcript.toLowerCase();
+        voiceText.innerText = "Detected: " + speech;
+
+        if (speech.includes("fever") || speech.includes("temperature")) {
+            document.querySelector("input[name='fever']").checked = true;
+        }
+
+        if (speech.includes("cough") || speech.includes("coughing")) {
+            document.querySelector("input[name='cough']").checked = true;
+        }
+
+        if (speech.includes("headache") || speech.includes("head pain")) {
+            document.querySelector("input[name='headache']").checked = true;
+        }
+
+        if (speech.includes("fatigue") || speech.includes("tired") || speech.includes("weak")) {
+            document.querySelector("input[name='fatigue']").checked = true;
+        }
+    };
+
+    recognition.onerror = function() {
+        voiceText.innerText = "Voice input failed. Please try again.";
+    };
+
+    recognition.onend = function() {
+        if (voiceText.innerText === "Listening... please say your symptoms.") {
+            voiceText.innerText = "No speech detected. Please try again.";
+        }
+    };
+}
+</script>
+
+</body>
+</html>

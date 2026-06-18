@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Medical Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(1200px, 94%);
+            margin: 0 auto;
+            padding: 36px 0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        #search {
+            width: 280px;
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 0 14px;
+            font-size: 15px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        #search:focus {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 34px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .table-box {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th,
+        td {
+            padding: 15px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0;
+        }
+
+        td {
+            color: #1f2937;
+        }
+
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        .risk {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 72px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .risk.low {
+            color: #047857;
+            background: #d1fae5;
+        }
+
+        .risk.medium,
+        .risk.moderate {
+            color: #92400e;
+            background: #fef3c7;
+        }
+
+        .risk.high {
+            color: #b91c1c;
+            background: #fee2e2;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .chart-card h2 {
+            font-size: 18px;
+            color: #111827;
+            margin-bottom: 18px;
+        }
+
+        .chart-card canvas {
+            width: 100% !important;
+            max-height: 320px;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .footer a {
+            text-decoration: none;
+            color: #0f766e;
+            background: #ccfbf1;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            #search {
+                width: 100%;
+            }
+
+            .cards,
+            .charts {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>AI Medical Intelligence Dashboard</h1>
+
+        <input type="text"
+               id="search"
+               placeholder="Search patient..."
+               onkeyup="searchTable()">
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Patients</h3>
+            <p>{{ patients|length }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Diseases Tracked</h3>
+            <p>{{ disease_labels|default([])|length }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Risk Categories</h3>
+            <p>{{ risk_labels|default([])|length }}</p>
+        </div>
+    </div>
+
+    <div class="table-box">
+        <table id="patientTable">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Symptoms</th>
+                <th>Disease</th>
+                <th>Confidence</th>
+                <th>Risk</th>
+            </tr>
+
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient[0] }}</td>
+                <td>{{ patient[1] }}</td>
+                <td>{{ patient[2] }}</td>
+                <td>{{ patient[3] }}</td>
+                <td>{{ patient[6] }}</td>
+                <td>{{ patient[7] }}</td>
+                <td>{{ patient[8] }}%</td>
+                <td>
+                    <span class="risk {{ patient[9]|lower }}">
+                        {{ patient[9] }}
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="charts">
+        <div class="chart-card">
+            <h2>Disease Distribution</h2>
+            <canvas id="diseaseChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h2>Risk Distribution</h2>
+            <canvas id="riskChart"></canvas>
+        </div>
+    </div>
+
+    <div class="footer">
+        <a href="/">Home</a>
+    </div>
+
+</div>
+
+<script>
+function searchTable() {
+    let input = document.getElementById("search").value.toLowerCase();
+    let rows = document.querySelectorAll("#patientTable tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        let nameCell = rows[i].getElementsByTagName("td")[1];
+
+        if (nameCell) {
+            let text = nameCell.textContent.toLowerCase();
+            rows[i].style.display = text.includes(input) ? "" : "none";
+        }
+    }
+}
+
+const diseaseLabels = {{ disease_labels|default([])|tojson }};
+const diseaseValues = {{ disease_values|default([])|tojson }};
+
+const riskLabels = {{ risk_labels|default([])|tojson }};
+const riskValues = {{ risk_values|default([])|tojson }};
+
+new Chart(document.getElementById("diseaseChart"), {
+    type: "bar",
+    data: {
+        labels: diseaseLabels,
+        datasets: [{
+            label: "Patients",
+            data: diseaseValues,
+            backgroundColor: "#0f766e",
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
+                }
+            }
+        }
+    }
+});
+
+new Chart(document.getElementById("riskChart"), {
+    type: "doughnut",
+    data: {
+        labels: riskLabels,
+        datasets: [{
+            data: riskValues,
+            backgroundColor: [
+                "#10b981",
+                "#f59e0b",
+                "#ef4444"
+            ],
+            borderColor: "#ffffff",
+            borderWidth: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: "bottom"
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

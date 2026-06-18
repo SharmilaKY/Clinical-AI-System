@@ -1,0 +1,21 @@
+fever,cough,headache,fatigue,sore_throat,body_pain,nausea,breathing_difficulty,disease
+1,1,0,1,1,1,0,0,Flu
+1,1,1,1,1,1,0,1,Covid
+0,0,1,1,0,0,1,0,Migraine
+1,0,0,1,0,1,1,0,Typhoid
+0,1,0,0,1,0,0,0,Cold
+1,1,0,0,0,1,0,1,Bronchitis
+0,0,1,0,0,0,0,0,Stress
+1,0,1,1,0,1,1,0,Dengue
+0,1,1,0,1,0,0,0,Sinusitis
+1,1,1,0,1,1,0,0,Viral Fever
+1,1,0,1,1,0,0,0,Flu
+1,1,1,1,1,1,0,1,Covid
+0,0,1,1,0,0,1,0,Migraine
+1,0,0,1,0,1,1,0,Typhoid
+0,1,0,0,1,0,0,0,Cold
+1,1,0,0,0,1,0,1,Bronchitis
+0,0,1,0,0,0,0,0,Stress
+1,0,1,1,0,1,1,0,Dengue
+0,1,1,0,1,0,0,0,Sinusitis
+1,1,1,0,1,1,0,0,Viral Fever

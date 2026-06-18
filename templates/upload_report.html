@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Upload Medical Report</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+    <div class="header">
+
+        <h1>📄 Upload Medical Report</h1>
+
+        <p class="subtext">
+            Upload a PDF report for AI-powered analysis
+        </p>
+
+    </div>
+
+    <!-- ================= UPLOAD CARD ================= -->
+    <div class="upload-card">
+
+        <form action="/analyze_report"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <label class="file-label">
+                Select Medical Report (PDF)
+            </label>
+
+            <input type="file"
+                   name="report"
+                   accept=".pdf"
+                   required>
+
+            <button type="submit">
+                🔍 Analyze Report
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ================= INFO BOX ================= -->
+    <div class="info-box">
+
+        <h3>🧠 What happens after upload?</h3>
+
+        <ul>
+            <li>AI extracts text from PDF</li>
+            <li>Medical terms are analyzed</li>
+            <li>Disease risk is estimated</li>
+            <li>Insights are generated automatically</li>
+        </ul>
+
+    </div>
+
+    <!-- ================= NAV ================= -->
+    <div class="nav">
+
+        <a href="/">🏠 Back to Home</a>
+
+        <a href="/dashboard">📊 Dashboard</a>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

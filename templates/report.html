@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical AI Report</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #eef6f8;
+            --surface: #ffffff;
+            --surface-soft: #f8fbfc;
+            --line: #dbe7eb;
+            --text: #10202a;
+            --muted: #647887;
+            --primary: #0f766e;
+            --primary-dark: #0b5f59;
+            --primary-soft: #d8f6f2;
+            --blue: #2563eb;
+            --blue-soft: #dbeafe;
+            --amber-soft: #fef3c7;
+            --red-soft: #fee2e2;
+            --green-soft: #d1fae5;
+            --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                linear-gradient(135deg, rgba(15, 118, 110, 0.12), transparent 35%),
+                linear-gradient(225deg, rgba(37, 99, 235, 0.10), transparent 32%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1180px, 94%);
+            margin: 0 auto;
+            padding: 36px 0;
+        }
+
+        .report-shell {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f766e 0%, #0b5f59 48%, #164e63 100%);
+            color: #ffffff;
+            padding: 34px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #ccfbf1;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 10px;
+            padding: 14px 18px;
+            min-width: 170px;
+            text-align: center;
+        }
+
+        .hero-badge span {
+            display: block;
+            font-size: 12px;
+            color: #ccfbf1;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .hero-badge strong {
+            font-size: 24px;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .summary-card {
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+        }
+
+        .summary-card.blue {
+            background: var(--blue-soft);
+            border-color: #bfdbfe;
+        }
+
+        .summary-card.green {
+            background: var(--green-soft);
+            border-color: #a7f3d0;
+        }
+
+        .summary-card.amber {
+            background: var(--amber-soft);
+            border-color: #fde68a;
+        }
+
+        .summary-card span {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 26px;
+            color: #0f172a;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .panel.soft {
+            background: var(--surface-soft);
+        }
+
+        .section-title {
+            font-size: 19px;
+            color: #0f172a;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-mark {
+            width: 9px;
+            height: 22px;
+            border-radius: 99px;
+            background: var(--primary);
+            display: inline-block;
+            flex: 0 0 auto;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .info-item {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .info-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .info-item strong {
+            font-size: 16px;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .prediction-box {
+            background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+            border: 1px solid #99f6e4;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .prediction-box h3 {
+            color: var(--primary);
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .prediction-box p,
+        .text-card,
+        .medicine-card p {
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            min-width: 130px;
+            justify-content: center;
+            align-items: center;
+            padding: 13px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .risk-badge.low {
+            color: #047857;
+            background: var(--green-soft);
+        }
+
+        .risk-badge.medium,
+        .risk-badge.moderate {
+            color: #92400e;
+            background: var(--amber-soft);
+        }
+
+        .risk-badge.high,
+        .risk-badge.emergency {
+            color: #b91c1c;
+            background: var(--red-soft);
+        }
+
+        .medicine-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .medicine-card {
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            background: #ffffff;
+        }
+
+        .medicine-card.primary {
+            background: var(--primary-soft);
+            border-color: #99f6e4;
+        }
+
+        .medicine-card.blue {
+            background: var(--blue-soft);
+            border-color: #bfdbfe;
+        }
+
+        .medicine-card.warning {
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .medicine-card.full {
+            grid-column: 1 / -1;
+        }
+
+        .medicine-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .medicine-card strong {
+            display: block;
+            font-size: 20px;
+            color: #0f172a;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .medicine-card ul,
+        .text-card ul {
+            padding-left: 20px;
+            line-height: 1.8;
+            color: #334155;
+        }
+
+        .medicine-card li {
+            margin-bottom: 8px;
+        }
+
+        .text-card {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .plan-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .plan-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e7eb;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .plan-list li:last-child {
+            border-bottom: none;
+        }
+
+        .disclaimer {
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .disclaimer p {
+            line-height: 1.7;
+            color: #7c2d12;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 26px;
+            padding-top: 24px;
+            border-top: 1px solid var(--line);
+        }
+
+        .btn,
+        button {
+            border: none;
+            text-decoration: none;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #ffffff;
+            padding: 13px 18px;
+            font-size: 15px;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover,
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn.dark {
+            background: #334155;
+        }
+
+        .btn.dark:hover {
+            background: #1e293b;
+        }
+
+        .btn.light {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .btn.light:hover {
+            background: #bff0e9;
+        }
+
+        .email-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .email-form input {
+            min-width: 300px;
+            height: 48px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0 14px;
+            font-size: 15px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        .email-form input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-badge {
+                width: 100%;
+                text-align: left;
+            }
+
+            .summary-grid,
+            .layout,
+            .info-grid,
+            .medicine-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .medicine-card.full {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: 94%;
+                padding: 20px 0;
+            }
+
+            .hero,
+            .content {
+                padding: 22px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .summary-card strong {
+                font-size: 22px;
+            }
+
+            .btn,
+            button,
+            .email-form input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+    <div class="report-shell">
+
+        <header class="hero">
+            <div>
+                <h1>Clinical AI Diagnosis Report</h1>
+                <p>AI-assisted patient assessment, risk analysis, explainability, and multi-agent clinical review.</p>
+            </div>
+
+            <div class="hero-badge">
+                <span>Patient Risk</span>
+                <strong>{{ risk }}</strong>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <section class="summary-grid">
+                <div class="summary-card blue">
+                    <span>Predicted Disease</span>
+                    <strong>{{ disease }}</strong>
+                </div>
+
+                <div class="summary-card green">
+                    <span>Confidence</span>
+                    <strong>{{ confidence }}%</strong>
+                </div>
+
+                <div class="summary-card amber">
+                    <span>BMI Category</span>
+                    <strong>{{ bmi_category }}</strong>
+                </div>
+            </section>
+
+            <div class="layout">
+
+                <div>
+                    <section class="section panel soft">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Patient Information
+                        </h2>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span>Name</span>
+                                <strong>{{ name }}</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Age</span>
+                                <strong>{{ age }}</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Gender</span>
+                                <strong>{{ gender }}</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Height</span>
+                                <strong>{{ height }} cm</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Weight</span>
+                                <strong>{{ weight }} kg</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>BMI</span>
+                                <strong>{{ bmi }}</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Known Allergies</span>
+                                <strong>{{ allergies if allergies else "Not provided" }}</strong>
+                            </div>
+
+                            <div class="info-item">
+                                <span>Current Medicines</span>
+                                <strong>{{ current_medicines if current_medicines else "Not provided" }}</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            AI Disease Prediction
+                        </h2>
+
+                        <div class="prediction-box">
+                            <h3>{{ disease }}</h3>
+                            <p>Confidence score: <b>{{ confidence }}%</b></p>
+                            <p>{{ disease_description }}</p>
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Medicine Recommendation
+                        </h2>
+
+                        <div class="medicine-grid">
+                            <div class="medicine-card primary">
+                                <span>Recommended Medicine</span>
+                                <strong>{{ medicine_info.medicine }}</strong>
+                            </div>
+
+                            <div class="medicine-card blue">
+                                <span>Suggested Dosage</span>
+                                <strong>{{ medicine_info.dosage }}</strong>
+                            </div>
+
+                            <div class="medicine-card full">
+                                <span>Medical Advice</span>
+                                <p>{{ medicine_info.advice }}</p>
+                            </div>
+
+                            <div class="medicine-card full warning">
+                                <span>Doctor Note</span>
+                                <p>{{ doctor_note }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Explainable AI Analysis
+                        </h2>
+
+                        <div class="medicine-grid">
+                            <div class="medicine-card primary">
+                                <span>Why This Prediction?</span>
+                                <p>{{ xai_report.summary }}</p>
+                            </div>
+
+                            <div class="medicine-card blue">
+                                <span>Confidence Range</span>
+                                <strong>{{ xai_report.uncertainty_range }}</strong>
+                            </div>
+
+                            <div class="medicine-card full">
+                                <span>Feature-Level Explanation</span>
+                                <ul>
+                                    {% for item in xai_report.feature_explanations %}
+                                    <li>
+                                        <b>{{ item.feature }}</b> -
+                                        Impact: {{ item.impact }}<br>
+                                        {{ item.reason }}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <div class="medicine-card full warning">
+                                <span>What Would Change The Prediction?</span>
+                                <ul>
+                                    {% for item in xai_report.sensitivity %}
+                                    <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Multi-Agent Clinical Workflow
+                        </h2>
+
+                        <div class="medicine-grid">
+                            <div class="medicine-card primary">
+                                <span>Symptom Intake Agent</span>
+                                <p>{{ agent_workflow.intake.summary }}</p>
+                            </div>
+
+                            <div class="medicine-card blue">
+                                <span>Diagnostic Reasoning Agent</span>
+                                <p>{{ agent_workflow.diagnosis.summary }}</p>
+                            </div>
+
+                            <div class="medicine-card warning">
+                                <span>Risk Stratification Agent</span>
+                                <p>
+                                    Urgency: <b>{{ agent_workflow.risk_review.urgency }}</b><br>
+                                    Score: {{ agent_workflow.risk_review.risk_score }}<br>
+                                    {{ agent_workflow.risk_review.summary }}
+                                </p>
+                            </div>
+
+                            <div class="medicine-card full">
+                                <span>Drug Safety Agent</span>
+                                <ul>
+                                    {% for warning in agent_workflow.drug_safety.warnings %}
+                                    <li>{{ warning }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <div class="medicine-card full warning">
+                                <span>Evidence Checker Agent</span>
+                                <ul>
+                                    {% for note in agent_workflow.evidence.notes %}
+                                    <li>{{ note }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Patient Timeline Intelligence
+                        </h2>
+
+                        <div class="text-card">
+                            {% if timeline %}
+                                <ul class="plan-list">
+                                    {% for item in timeline %}
+                                    <li>
+                                        <b>{{ item[4] }}</b><br>
+                                        Type: {{ item[0] }}<br>
+                                        {{ item[1] }}<br>
+                                        Risk: <b>{{ item[2] }}</b> |
+                                        Disease: <b>{{ item[3] }}</b>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                No timeline records available.
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            AI Clinical Summary
+                        </h2>
+
+                        <div class="text-card">
+                            {{ summary }}
+                        </div>
+                    </section>
+                </div>
+
+                <aside>
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Risk Assessment
+                        </h2>
+
+                        <div class="risk-badge {{ risk|lower }}">
+                            {{ risk }} RISK
+                        </div>
+
+                        <div class="text-card" style="margin-top: 16px;">
+                            <b>Emergency Alert:</b><br>
+                            {{ emergency_alert }}
+                        </div>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Diet Plan
+                        </h2>
+
+                        <ul class="plan-list">
+                            {% for item in diet_plan %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <section class="section panel">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Exercise Plan
+                        </h2>
+
+                        <ul class="plan-list">
+                            {% for item in exercise_plan %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <section class="section panel disclaimer">
+                        <h2 class="section-title">
+                            <span class="title-mark"></span>
+                            Medical Disclaimer
+                        </h2>
+
+                        <p>
+                            This AI-generated report is for educational and assistance purposes only.
+                            It does not replace professional medical consultation.
+                        </p>
+                    </section>
+                </aside>
+
+            </div>
+
+            <div class="actions">
+                <a href="/download_report/{{ patient_id }}" class="btn">Download PDF Report</a>
+                <a href="/chatbot" class="btn dark">Open AI Chatbot</a>
+                <a href="/dashboard" class="btn light">Dashboard</a>
+                <a href="/" class="btn light">New Diagnosis</a>
+            </div>
+
+            <form action="/send_email/{{ patient_id }}" method="POST" class="email-form">
+                <input type="email"
+                       name="email"
+                       placeholder="Enter email address"
+                       required>
+
+                <button type="submit">Send Email Report</button>
+            </form>
+
+        </main>
+
+    </div>
+</div>
+
+</body>
+</html>

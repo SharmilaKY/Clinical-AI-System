@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Medical Chatbot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(900px, 94%);
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .chat-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #0f172a;
+        }
+
+        .header a {
+            text-decoration: none;
+            color: #0f766e;
+            background: #ccfbf1;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        #messages {
+            height: 420px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            background: #f9fafb;
+            margin-bottom: 16px;
+        }
+
+        .user,
+        .bot {
+            max-width: 82%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            font-size: 15px;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            margin-left: auto;
+            background: #0f766e;
+            color: #ffffff;
+        }
+
+        .bot {
+            margin-right: auto;
+            background: #ffffff;
+            color: #1f2937;
+            border: 1px solid #e5e7eb;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            height: 48px;
+            padding: 0 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+        }
+
+        button {
+            border: none;
+            background: #0f766e;
+            color: white;
+            padding: 0 22px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #115e59;
+        }
+
+        .hint {
+            margin-top: 14px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 700px) {
+            .chat-card {
+                padding: 22px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            button {
+                height: 46px;
+            }
+
+            .user,
+            .bot {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+    <main class="chat-card">
+
+        <div class="header">
+            <h1>AI Medical Chatbot</h1>
+            <a href="/">Back Home</a>
+        </div>
+
+        <div id="messages">
+            <div class="bot">
+                Bot: Hello. I can help with basic guidance about fever, cough, headache, fatigue, dengue, covid, diet, medicine, and emergency symptoms.
+            </div>
+        </div>
+
+        <div class="input-row">
+            <input type="text"
+                   id="messageInput"
+                   placeholder="Type your symptom or question...">
+            <button type="button" onclick="sendMessage()">Send</button>
+        </div>
+
+        <p class="hint">
+            Example: I have fever and headache. What should I do?
+        </p>
+
+    </main>
+</div>
+
+<script>
+const input = document.getElementById("messageInput");
+const messages = document.getElementById("messages");
+
+function addMessage(className, text) {
+    const div = document.createElement("div");
+    div.className = className;
+    div.innerText = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage() {
+    const message = input.value.trim();
+
+    if (!message) {
+        return;
+    }
+
+    addMessage("user", "You: " + message);
+    input.value = "";
+
+    fetch("/ask_chatbot", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+        addMessage("bot", "Bot: " + data.reply);
+    })
+    .catch(() => {
+        addMessage("bot", "Bot: Sorry, the chatbot could not respond. Please try again.");
+    });
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>
